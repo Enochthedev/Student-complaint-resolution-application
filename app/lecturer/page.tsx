@@ -122,7 +122,7 @@ export default function LecturerDashboard() {
           title: voteTitle,
           description: voteDescription || null,
           created_by: user.id,
-          options: options as unknown as Database['public']['Tables']['votes']['Insert']['options'],
+          options: options,
         })
 
       if (error) throw error
