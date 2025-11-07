@@ -101,7 +101,7 @@ CREATE POLICY "Users can update own profile"
   USING (auth.uid() = id);
 
 -- Complaints policies
-CREATE POLICY "Students can view their own complaints"
+CREATE POLICY "Students can view their own complaints and lecturers can view all"
   ON public.complaints FOR SELECT
   USING (
     auth.uid() = student_id OR
@@ -124,15 +124,6 @@ CREATE POLICY "Students can insert complaints"
 CREATE POLICY "Students can update their own complaints"
   ON public.complaints FOR UPDATE
   USING (auth.uid() = student_id);
-
-CREATE POLICY "Lecturers and admins can view all complaints"
-  ON public.complaints FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role IN ('lecturer', 'admin')
-    )
-  );
 
 CREATE POLICY "Lecturers and admins can update complaints"
   ON public.complaints FOR UPDATE

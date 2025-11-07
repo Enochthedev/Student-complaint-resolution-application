@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -8,8 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
 import type { Database } from '@/lib/database.types'
-
 import type { User } from '@supabase/supabase-js'
 
 type Complaint = Database['public']['Tables']['complaints']['Row']
@@ -32,21 +32,7 @@ export default function StudentDashboard() {
   const router = useRouter()
   const supabase = createClient()
 
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
-        router.push('/login')
-        return
-      }
-      setUser(user)
-      loadData(user.id)
-    }
-    getUser()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const loadData = async (userId: string) => {
+  const loadData = React.useCallback(async (userId: string) => {
     // Load complaints
     const { data: complaintsData } = await supabase
       .from('complaints')
@@ -84,7 +70,20 @@ export default function StudentDashboard() {
       .limit(5)
     
     if (announcementsData) setAnnouncements(announcementsData)
-  }
+  }, [supabase])
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/login')
+        return
+      }
+      setUser(user)
+      loadData(user.id)
+    }
+    getUser()
+  }, [router, supabase, loadData])
 
   const handleSubmitComplaint = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -265,12 +264,10 @@ export default function StudentDashboard() {
                   />
                 </div>
                 <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     id="anonymous"
                     checked={isAnonymous}
                     onChange={(e) => setIsAnonymous(e.target.checked)}
-                    className="rounded"
                   />
                   <Label htmlFor="anonymous">Submit anonymously</Label>
                 </div>

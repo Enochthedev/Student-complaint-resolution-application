@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -33,21 +33,7 @@ export default function LecturerDashboard() {
   const router = useRouter()
   const supabase = createClient()
 
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
-        router.push('/login')
-        return
-      }
-      setUser(user)
-      loadData()
-    }
-    getUser()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const loadData = async () => {
+  const loadData = React.useCallback(async () => {
     // Load all complaints
     const { data: complaintsData } = await supabase
       .from('complaints')
@@ -71,7 +57,20 @@ export default function LecturerDashboard() {
       .order('created_at', { ascending: false })
     
     if (announcementsData) setAnnouncements(announcementsData)
-  }
+  }, [supabase])
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/login')
+        return
+      }
+      setUser(user)
+      loadData()
+    }
+    getUser()
+  }, [router, supabase, loadData])
 
   const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault()
